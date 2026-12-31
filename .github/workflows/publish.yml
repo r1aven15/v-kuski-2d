@@ -1,0 +1,25 @@
+name: publish
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download game files
+        run: |
+          set -euo pipefail
+          curl -fsSL https://envs.sh/A7Kx8Lqn.html -o index.html
+          curl -fsSL https://envs.sh/zj3zoUGO.css -o style.css
+          curl -fsSL https://envs.sh/2pPGqT4u.js -o game.js
+          curl -fsSL https://envs.sh/BrP2Ij88.svg -o icon.svg
+          wc -c index.html style.css game.js icon.svg
+      - name: Commit files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html style.css game.js icon.svg
+          git commit -m "Обновить файлы игры «В КУСКИ!»" || echo "no changes"
+          git push
