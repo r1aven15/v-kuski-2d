@@ -11,9 +11,9 @@ jobs:
       - name: Download game files
         run: |
           set -euo pipefail
-          curl -fsSL https://envs.sh/A7Kx8Lqn.html -o index.html
+          curl -fsSL https://envs.sh/rtLtcbK7.html -o index.html
           curl -fsSL https://envs.sh/zj3zoUGO.css -o style.css
-          curl -fsSL https://envs.sh/2pPGqT4u.js -o game.js
+          curl -fsSL https://envs.sh/4H2tbFVs.js -o game.js
           curl -fsSL https://envs.sh/BrP2Ij88.svg -o icon.svg
           wc -c index.html style.css game.js icon.svg
       - name: Commit files
