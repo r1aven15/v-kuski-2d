@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#141a3a">
+<title>В КУСКИ! — слэш-аркада</title>
+<meta name="description" content="В КУСКИ! — аркада про героя-клинок: тяни палец, запускай героя и руби ниндзя на куски. 18 уровней, 6 героев, отскоки от стен. Играется на телефоне и компьютере, без установки.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="game" width="720" height="1280" aria-label="Игровое поле"></canvas>
+
+  <!-- Верхняя панель игры -->
+  <div class="hud" id="hud" hidden>
+    <div class="hud-top">
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="Пауза">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg>
+      </button>
+      <div class="hud-mid">
+        <div class="lvl-label" id="lvlLabel">УРОВЕНЬ 1</div>
+        <div class="shots" id="shots"></div>
+      </div>
+      <div class="coin-pill"><i class="coin-ic"></i><b id="hudCoins">0</b></div>
+    </div>
+    <div class="hint" id="hint" hidden><span class="hint-hand">☝</span><span>Тяни палец в сторону полёта</span></div>
+  </div>
+
+  <!-- Меню -->
+  <section class="screen screen-menu" id="scr-menu" hidden>
+    <div class="menu-head">
+      <span class="kicker">Слэш-аркада</span>
+      <h1 class="logo">В <span class="logo-orange">КУСКИ!</span></h1>
+      <p class="tagline">Запусти героя и разруби ниндзя. Отскок от стен — твой козырь.</p>
+    </div>
+    <div class="menu-foot">
+      <button class="btn btn-primary btn-big" id="btnPlay" type="button">Играть</button>
+      <div class="row2">
+        <button class="btn btn-light" id="btnLevels" type="button">Уровни</button>
+        <button class="btn btn-light" id="btnHeroes" type="button">Герои</button>
+      </div>
+      <div class="row2 row-chips">
+        <button class="btn btn-chip" id="btnSound" type="button">Звук: вкл</button>
+        <button class="btn btn-chip" id="btnMusic" type="button">Музыка: вкл</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Уровни -->
+  <section class="screen screen-sheet" id="scr-levels" hidden>
+    <div class="sheet-card">
+      <header class="sheet-head">
+        <button class="icon-btn back" id="levelsBack" type="button" aria-label="Назад">←</button>
+        <h2>Уровни</h2>
+        <div class="coin-pill small"><i class="coin-ic"></i><b id="levelsCoins">0</b></div>
+      </header>
+      <div class="levels-grid" id="levelsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Герои -->
+  <section class="screen screen-sheet" id="scr-heroes" hidden>
+    <div class="sheet-card">
+      <header class="sheet-head">
+        <button class="icon-btn back" id="heroesBack" type="button" aria-label="Назад">←</button>
+        <h2>Герои</h2>
+        <div class="coin-pill small"><i class="coin-ic"></i><b id="heroesCoins">0</b></div>
+      </header>
+      <p class="sheet-note">Герои открываются за монеты. У каждого свой характер удара.</p>
+      <div class="heroes-grid" id="heroesGrid"></div>
+    </div>
+  </section>
+
+  <!-- Победа -->
+  <section class="screen screen-modal" id="scr-win" hidden>
+    <div class="modal-card win-card">
+      <div class="modal-kicker" id="winKicker">Уровень 1</div>
+      <h2 class="modal-title">Уровень пройден!</h2>
+      <div class="stars" id="winStars"><span>★</span><span>★</span><span>★</span></div>
+      <div class="reward"><i class="coin-ic"></i><b id="winCoins">+0</b><span>монет</span></div>
+      <p class="modal-note" id="winNote"></p>
+      <button class="btn btn-primary btn-big" id="btnNext" type="button">Дальше</button>
+      <div class="row2">
+        <button class="btn btn-light" id="btnRetryWin" type="button">Заново</button>
+        <button class="btn btn-light" id="btnShare" type="button">Поделиться</button>
+      </div>
+      <button class="btn btn-chip" id="btnWinLevels" type="button">Все уровни</button>
+    </div>
+  </section>
+
+  <!-- Провал -->
+  <section class="screen screen-modal" id="scr-fail" hidden>
+    <div class="modal-card">
+      <div class="modal-kicker" id="failKicker">Уровень 1</div>
+      <h2 class="modal-title">Герои кончились</h2>
+      <p class="modal-note" id="failNote">Попробуй другой угол или отскок от стены.</p>
+      <button class="btn btn-primary btn-big" id="btnRetryFail" type="button">Ещё раз</button>
+      <button class="btn btn-gold" id="btnAdHero" type="button">▶ +1 герой <small>реклама</small></button>
+      <button class="btn btn-chip" id="btnFailLevels" type="button">Все уровни</button>
+    </div>
+  </section>
+
+  <!-- Пауза -->
+  <section class="screen screen-modal" id="scr-pause" hidden>
+    <div class="modal-card">
+      <div class="modal-kicker" id="pauseKicker">Уровень 1</div>
+      <h2 class="modal-title">Пауза</h2>
+      <div class="row2">
+        <button class="btn btn-light" id="btnPauseSound" type="button">Звук: вкл</button>
+        <button class="btn btn-light" id="btnPauseMusic" type="button">Музыка: вкл</button>
+      </div>
+      <button class="btn btn-primary btn-big" id="btnResume" type="button">Продолжить</button>
+      <div class="row2">
+        <button class="btn btn-light" id="btnRestart" type="button">Заново</button>
+        <button class="btn btn-light" id="btnPauseLevels" type="button">Уровни</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Заглушка рекламы -->
+  <section class="screen screen-modal" id="scr-ad" hidden>
+    <div class="modal-card ad-card">
+      <div class="modal-kicker">Реклама</div>
+      <h2 class="modal-title">Заглушка рекламы</h2>
+      <p class="modal-note">Здесь будет ролик рекламной сети. Через секунду вы получите ещё одного героя.</p>
+      <div class="ad-bar"><i id="adBar"></i></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
