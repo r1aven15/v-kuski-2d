@@ -15,6 +15,10 @@
   const COIN_TARGET = { x: 652, y: 62 };      // куда летят монеты (пилюля в HUD)
   const TAU = Math.PI * 2;
   const SHARE_TEXT = 'Играю в «В КУСКИ!» — запусти героя и разруби ниндзя.';
+  // Экономика: награда за уровень и бонус за серию убийств одним броском
+  const REWARD_BASE = 80, REWARD_PER_LEVEL = 20, COMBO_BONUS = 4;
+  const levelReward = (earned, level, mult) => Math.round((earned + REWARD_BASE + level * REWARD_PER_LEVEL) * (mult || 1));
+  const comboBonus = (combo) => (combo >= 2 ? (combo - 1) * COMBO_BONUS : 0);
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -52,23 +56,23 @@
       suit: '#34405e', trim: '#4d5c88', head: '#232a40', hair: '#1c2233', mask: '#232a40', blade: '#e4ebf7', boot: '#1a1d28',
     },
     {
-      id: 'ronin', name: 'Ронин', desc: '+15% монет за каждый уровень.', price: 600, bonus: { coins: 1.15 },
+      id: 'ronin', name: 'Ронин', desc: '+15% монет за каждый уровень.', price: 200, bonus: { coins: 1.15 },
       suit: '#2b2f3c', trim: '#ff8a2a', head: '#ff8a2a', hair: '#23262e', mask: '#ff8a2a', blade: '#eef2f8', boot: '#1a1d28',
     },
     {
-      id: 'master', name: 'Мастер клинка', desc: 'Клинок длиннее — проще попасть.', price: 1500, bonus: { blade: 12 },
+      id: 'master', name: 'Мастер клинка', desc: 'Клинок длиннее — проще попасть.', price: 500, bonus: { blade: 12 },
       suit: '#f5c518', trim: '#2f6fd6', head: '#f2c9a0', hair: '#2b2f3a', mask: null, blade: '#c9d4e6', boot: '#2f6fd6',
     },
     {
-      id: 'neko', name: 'Некомаска', desc: '+1 герой на каждый уровень.', price: 2600, bonus: { shots: 1 },
+      id: 'neko', name: 'Некомаска', desc: '+1 герой на каждый уровень.', price: 900, bonus: { shots: 1 },
       suit: '#5a5f73', trim: '#e9ecf5', head: '#f7f8fc', hair: '#2b2f3a', mask: '#f7f8fc', blade: '#e6ebf5', boot: '#34384a',
     },
     {
-      id: 'steel', name: 'Стальной', desc: '+1 герой и +10% монет.', price: 4200, bonus: { shots: 1, coins: 1.1 },
+      id: 'steel', name: 'Стальной', desc: '+1 герой и +10% монет.', price: 1400, bonus: { shots: 1, coins: 1.1 },
       suit: '#e23b3b', trim: '#f5c518', head: '#e23b3b', hair: '#b32424', mask: '#f5c518', blade: '#ffe27a', boot: '#8e1f1f',
     },
     {
-      id: 'blade', name: 'Красный клинок', desc: 'Клинок длиннее и +15% монет.', price: 6500, bonus: { blade: 8, coins: 1.15 },
+      id: 'blade', name: 'Красный клинок', desc: 'Клинок длиннее и +15% монет.', price: 1900, bonus: { blade: 8, coins: 1.15 },
       suit: '#c92a2a', trim: '#1d1f28', head: '#c92a2a', hair: '#1d1f28', mask: '#1d1f28', blade: '#eef2f8', boot: '#1d1f28',
     },
   ];
@@ -721,7 +725,12 @@
     G.hitstop = Math.max(G.hitstop, e.boss ? .085 : .05);
     G.combo++; G.comboT = 1.4;
     sfx.slice(G.combo);
-    if (G.combo >= 2) popup(ecx, ecy - 92, '×' + G.combo + '!', '#ff8a2a', 58);
+    const bonus = comboBonus(G.combo);
+    if (bonus > 0) {
+      G.earned += bonus;
+      for (let i = 0; i < bonus; i++) G.coins.push({ x: ecx + rnd(-16, 16), y: ecy + rnd(-16, 16), vx: rnd(-260, 260), vy: rnd(-560, -240), age: 0, delay: rnd(.05, .2) });
+      popup(ecx, ecy - 92, '×' + G.combo + '! +' + bonus, '#ff8a2a', 58);
+    }
     if (H) { H.vx *= 0.96; H.vy *= 0.96; }
     if (aliveCount() === 0 && !G.won) {
       schedule(0.95, finishWin);
@@ -840,8 +849,7 @@
     stepCoins(dt);
     stepFx(dt);
     // HUD-монеты
-    const mult = heroById(S.hero).bonus.coins || 1;
-    const shown = S.coins + Math.round(G.earned * mult);
+    const shown = shownCoins();
     if (shown !== G.lastHud) { G.lastHud = shown; $('hudCoins').textContent = shown; }
   }
 
@@ -853,7 +861,7 @@
     const hero = heroById(S.hero);
     const stars = G.shotsLeft >= 2 ? 3 : G.shotsLeft >= 1 ? 2 : 1;
     const old = S.stars[G.level] || 0;
-    const full = Math.round((G.earned + 40 + G.level * 10) * (hero.bonus.coins || 1));
+    const full = levelReward(G.earned, G.level, hero.bonus.coins || 1);
     const gain = stars > old ? full : Math.max(1, Math.round(full * 0.35));
     S.coins += gain;
     if (stars > old) S.stars[G.level] = stars;
@@ -1092,10 +1100,10 @@
       box.appendChild(d);
     }
   }
+  function shownCoins() { return S.coins + Math.round(G.earned * (heroById(S.hero).bonus.coins || 1)); }
   function updateHud() {
     $('lvlLabel').textContent = 'УРОВЕНЬ ' + (G.level + 1);
-    const mult = heroById(S.hero).bonus.coins || 1;
-    const shown = S.coins + Math.round(G.earned * mult);
+    const shown = shownCoins();
     G.lastHud = shown;
     $('hudCoins').textContent = shown;
     $('levelsCoins').textContent = S.coins;
@@ -1105,6 +1113,8 @@
   }
   function renderLevels() {
     const grid = $('levelsGrid'); grid.innerHTML = '';
+    const got = LEVELS.reduce((n, L, i) => n + (S.stars[i] || 0), 0);
+    $('levelsStars').textContent = 'Собрано звёзд: ' + got + ' из ' + (LEVELS.length * 3);
     LEVELS.forEach((L, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'lvl-btn';
@@ -1302,6 +1312,7 @@
   /* ================= ОТЛАДКА И ТЕСТЫ ================= */
   window.__kuski = {
     G, S, LEVELS, HEROES,
+    RULES: { REWARD_BASE, REWARD_PER_LEVEL, COMBO_BONUS, levelReward, comboBonus },
     HOME, W, H,
     start: (i) => startLevel(i),
     menu: () => goMenu(),
