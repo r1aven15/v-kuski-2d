@@ -11,15 +11,16 @@ jobs:
       - name: Download game files
         run: |
           set -euo pipefail
-          curl -fsSL https://envs.sh/rtLtcbK7.html -o index.html
-          curl -fsSL https://envs.sh/zj3zoUGO.css -o style.css
-          curl -fsSL https://envs.sh/4H2tbFVs.js -o game.js
-          curl -fsSL https://envs.sh/BrP2Ij88.svg -o icon.svg
-          wc -c index.html style.css game.js icon.svg
+          curl -fsSL https://envs.sh/qAJLh1vy.html -o index.html
+          curl -fsSL https://envs.sh/gfTJRIZS.css -o style.css
+          curl -fsSL https://envs.sh/srUKibZb.js -o game.js
+          curl -fsSL https://envs.sh/giHrRKle.svg -o icon.svg
+          curl -fsSL https://envs.sh/5BMe3xJ8.md -o README.md
+          wc -c index.html style.css game.js icon.svg README.md
       - name: Commit files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html style.css game.js icon.svg
-          git commit -m "Обновить файлы игры «В КУСКИ!»" || echo "no changes"
+          git add index.html style.css game.js icon.svg README.md
+          git commit -m "Обновить файлы игры «В КУСКИ!» (3D)" || echo "no changes"
           git push
