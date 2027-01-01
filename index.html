@@ -11,7 +11,7 @@
 </head>
 <body>
 <div class="app" id="app">
-  <canvas id="game" width="720" height="1280" aria-label="Игровое поле"></canvas>
+  <canvas id="game" aria-label="Игровое поле"></canvas>
 
   <!-- Верхняя панель игры -->
   <div class="hud" id="hud" hidden>
@@ -130,8 +130,17 @@
     </div>
   </section>
 
+  <div class="popups" id="popups" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="game.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="game.js"></script>
 </body>
 </html>
